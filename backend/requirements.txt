@@ -1,0 +1,9 @@
+Django>=4.2
+djangorestframework
+psycopg2-binary
+djangorestframework-simplejwt
+elasticsearch>=8.0.0
+django-elasticsearch-dsl
+gunicorn
+python-dotenv
+Pillow

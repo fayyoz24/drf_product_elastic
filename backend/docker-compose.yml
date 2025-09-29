@@ -1,0 +1,62 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+    - POSTGRES_DB=${POSTGRES_DB}
+    - POSTGRES_USER=${POSTGRES_USER}
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+    - postgres_data:/var/lib/postgresql/data
+    networks:
+    - backend
+
+
+elasticsearch:
+  image: docker.elastic.co/elasticsearch/elasticsearch:8.8.0
+  environment:
+  - discovery.type=single-node
+  - xpack.security.enabled=false
+  - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+  ulimits:
+    memlock:
+      soft: -1
+      hard: -1
+  volumes:
+  - esdata:/usr/share/elasticsearch/data
+  ports:
+  - "9200:9200"
+  networks:
+  - backend
+
+
+web:
+  build: ./backend
+  command: ["/bin/bash", "/app/entrypoint.sh"]
+  volumes:
+  - ./backend:/app
+  ports:
+  - "8000:8000"
+  environment:
+  - DJANGO_DEBUG=1
+  - POSTGRES_DB=${POSTGRES_DB}
+  - POSTGRES_USER=${POSTGRES_USER}
+  - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+  - POSTGRES_HOST=db
+  - POSTGRES_PORT=5432
+  - ELASTICSEARCH_HOST=elasticsearch
+  depends_on:
+  - db
+  - elasticsearch
+  networks:
+  - backend
+
+
+volumes:
+  postgres_data:
+  esdata:
+
+
+networks:
+  backend:
+  driver: bridge
